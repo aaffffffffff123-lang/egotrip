@@ -2,9 +2,9 @@
 const egoLocale = (() => {
   // Korean, English, Japanese, Simplified Chinese and Traditional Chinese.
   const messages = {
-    title: ["인정욕구 채우기", "Ego Trip", "承認欲求を満たす", "渴望被认可", "渴望被認可"],
-    logoTop: ["인정욕구", "Ego", "承認欲求", "渴望", "渴望"],
-    logoBottom: ["채우기", "Trip", "を満たす", "被认可", "被認可"],
+    title: ["인정욕구 채우기", "Feed Your Need for Approval", "承認欲求を満たす", "满足被认可的渴望", "滿足被認可的渴望"],
+    logoTop: ["인정욕구", "Feed Your Need", "承認欲求", "满足", "滿足"],
+    logoBottom: ["채우기", "for Approval", "を満たす", "被认可的渴望", "被認可的渴望"],
     language: ["언어", "Language", "言語", "语言", "語言"],
     automatic: ["자동", "Automatic", "自動", "自动", "自動"],
     pause: ["멈춤", "Pause", "一時停止", "暂停", "暫停"],

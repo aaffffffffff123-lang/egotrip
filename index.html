@@ -168,6 +168,11 @@ button{font-family:inherit;color:inherit}
 #title .lang-control{position:absolute;z-index:1;top:calc(10px + var(--sat));right:calc(12px + var(--sar))}
 .pause-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .pause-head .kicker{margin-top:0}
+html:is(:lang(en), :lang(zh)) .logo text{transform:translateX(10px)}
+html:is(:lang(en), :lang(zh)) .logo .em{transform:translateX(-60px)}
+html:lang(en) .logo text{font-size:70px;letter-spacing:-2px;stroke-width:15px}
+html:lang(en) .logo .em{font-size:84px}
+html:lang(zh) .logo .em{font-size:86px;stroke-width:18px}
 html:lang(ja) .logo .em{transform:translateX(-60px)}
 #finishHint{max-width:calc(100vw - 36px);width:max-content;white-space:normal;text-align:center}
 @media(max-width:380px){#nextSong{padding:0 9px}.mode button{padding-inline:9px}}
