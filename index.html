@@ -160,6 +160,18 @@ button{font-family:inherit;color:inherit}
   #nextSong{left:calc(208px + var(--sal))}
   #endShow{left:calc(314px + var(--sal));top:calc(10px + var(--sat))}
 }
+
+.lang-control{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:42px;padding:0 13px;border:2px solid var(--ink);border-radius:999px;background:var(--paper);color:var(--ink);box-shadow:0 3px 0 rgba(34,26,43,.28);font:700 13px var(--ft);white-space:nowrap;cursor:pointer}
+.lang-control::after{content:'▾';color:var(--cobalt)}
+.lang-control:focus-within{outline:3px solid var(--cobalt);outline-offset:2px}
+.lang-control select{position:absolute;inset:0;width:100%;height:100%;opacity:0;font:inherit;cursor:pointer}
+#title .lang-control{position:absolute;z-index:1;top:calc(10px + var(--sat));right:calc(12px + var(--sar))}
+.pause-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.pause-head .kicker{margin-top:0}
+html:lang(ja) .logo .em{transform:translateX(-60px)}
+#finishHint{max-width:calc(100vw - 36px);width:max-content;white-space:normal;text-align:center}
+@media(max-width:380px){#nextSong{padding:0 9px}.mode button{padding-inline:9px}}
+@media(min-aspect-ratio:1/1){#nextSong{max-width:104px}}
 </style>
 </head>
 <body>
@@ -167,11 +179,11 @@ button{font-family:inherit;color:inherit}
 <div id="controls" class="off">
   <div id="stem"><div id="stemBody"></div><div id="ribbon"><div class="hi"></div><div id="marks"></div></div><div id="headKnob" aria-hidden="true"><svg viewBox="0 0 48 48" preserveAspectRatio="none" focusable="false"><g stroke="#fffaf0" stroke-width="2.3" stroke-linecap="round" fill="none"><path d="M13.2 8.4V17.9M20.4 6.2V16.6M27.6 6.2V16.6M34.6 8.8V18.3"/></g><g fill="#fffaf0"><ellipse cx="18.1" cy="25.2" rx="2" ry="2.3"/><ellipse cx="29.9" cy="25.2" rx="2" ry="2.3"/></g><path d="M19.9 32.3a4.6 4.6 0 0 0 8.2 0" fill="none" stroke="#fffaf0" stroke-width="2.3" stroke-linecap="round"/></svg></div><div id="finger"></div></div>
 </div>
-<button id="pause" aria-label="멈춤"><i></i><i></i></button>
-<button id="nextSong" aria-label="다음 곡으로 넘기기">다음 곡<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2v12l9-6zM12 2h2v12h-2z"/></svg></button>
-<button id="endShow" class="pill" aria-label="공연 끝내기"><i></i>공연 끝내기</button>
-<div id="finBar"><button id="encore" class="pill go">한 곡 더</button><button id="finHome" class="pill">처음으로</button></div>
-<button id="special" aria-label="트럼펫 두 대"><span class="fill"></span><svg viewBox="9 9 102 102" aria-hidden="true">
+<button id="pause" data-label="pause" aria-label="멈춤"><i></i><i></i></button>
+<button id="nextSong" data-label="skip" aria-label="다음 곡으로 넘기기"><span data-msg="nextSong">다음 곡</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2v12l9-6zM12 2h2v12h-2z"/></svg></button>
+<button id="endShow" class="pill" data-label="endShow" aria-label="공연 끝내기"><i></i><span data-msg="endShow">공연 끝내기</span></button>
+<div id="finBar"><button id="encore" class="pill go" data-msg="encore">한 곡 더</button><button id="finHome" class="pill" data-msg="home">처음으로</button></div>
+<button id="special" data-label="special" aria-label="트럼펫 두 대"><span class="fill"></span><svg viewBox="9 9 102 102" aria-hidden="true">
   <defs>
     <linearGradient id="brA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff4c0"/><stop offset=".35" stop-color="#ffd35c"/><stop offset=".72" stop-color="#e6a12a"/><stop offset="1" stop-color="#a8641a"/></linearGradient>
     <linearGradient id="brB" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffe390"/><stop offset=".5" stop-color="#ffc947"/><stop offset="1" stop-color="#d48a22"/></linearGradient>
@@ -197,31 +209,33 @@ button{font-family:inherit;color:inherit}
   <g transform="translate(60 60) rotate(-38) translate(-58 -24)"><use href="#tpt"/></g>
   <g transform="translate(60 60) scale(-1 1) rotate(-38) translate(-58 -24)"><use href="#tpt"/></g>
 </svg><i class="spark s1"></i><i class="spark s2"></i><i class="spark s3"></i></button>
-<div id="hudMode" class="mode"><button data-m="snap">보정</button><button data-m="free">자유</button></div>
-<div id="autoMode" class="mode"><button data-auto="off" class="on">직접</button><button data-auto="on">자동</button></div>
-<div id="finishHint" hidden>마지막 음을 연주하고 손을 떼세요</div>
-<a id="arcade" class="title" href="https://aaffffffffff123-lang.github.io/arcade/" target="_top" aria-label="혐규오락실 — 다른 게임 하러 가기" title="혐규오락실"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24.00 2.84 C27.19 2.93 30.48 3.49 33.44 4.70 C36.39 5.91 39.79 7.65 41.72 10.08 C43.64 12.51 44.41 16.18 44.97 19.28 C45.53 22.39 45.73 25.72 45.08 28.74 C44.42 31.76 43.07 35.11 41.06 37.40 C39.05 39.69 35.87 41.15 33.03 42.47 C30.19 43.79 27.09 45.14 24.00 45.31 C20.91 45.47 17.40 44.72 14.49 43.46 C11.58 42.19 8.30 40.21 6.54 37.72 C4.78 35.22 4.45 31.57 3.93 28.51 C3.41 25.45 2.76 22.23 3.42 19.37 C4.08 16.52 6.10 13.90 7.91 11.36 C9.72 8.82 11.61 5.56 14.29 4.14 C16.97 2.72 20.81 2.75 24.00 2.84 Z" fill="#fffaf0" stroke="#221a2b" stroke-width="2.7" stroke-linejoin="round"/><g stroke="#221a2b" stroke-width="2.3" stroke-linecap="round" fill="none"><path d="M13.2 8.4V17.9"/><path d="M20.4 6.2V16.6"/><path d="M27.6 6.2V16.6"/><path d="M34.6 8.8V18.3"/></g><g fill="#221a2b"><ellipse cx="18.1" cy="25.2" rx="2" ry="2.3"/><ellipse cx="29.9" cy="25.2" rx="2" ry="2.3"/></g><path d="M19.9 32.3a4.6 4.6 0 0 0 8.2 0" fill="none" stroke="#221a2b" stroke-width="2.3" stroke-linecap="round"/></svg></a>
+<div id="hudMode" class="mode"><button data-m="snap" data-msg="snap">보정</button><button data-m="free" data-msg="free">자유</button></div>
+<div id="autoMode" class="mode"><button data-auto="off" class="on" data-msg="manual">직접</button><button data-auto="on" data-msg="autoPlay">자동</button></div>
+<div id="finishHint" hidden data-msg="lastNote">마지막 음을 연주하고 손을 떼세요</div>
+<a id="arcade" class="title" href="https://aaffffffffff123-lang.github.io/arcade/" target="_top" data-label="arcadeLink" aria-label="혐규오락실 — 다른 게임 하러 가기" title="혐규오락실"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24.00 2.84 C27.19 2.93 30.48 3.49 33.44 4.70 C36.39 5.91 39.79 7.65 41.72 10.08 C43.64 12.51 44.41 16.18 44.97 19.28 C45.53 22.39 45.73 25.72 45.08 28.74 C44.42 31.76 43.07 35.11 41.06 37.40 C39.05 39.69 35.87 41.15 33.03 42.47 C30.19 43.79 27.09 45.14 24.00 45.31 C20.91 45.47 17.40 44.72 14.49 43.46 C11.58 42.19 8.30 40.21 6.54 37.72 C4.78 35.22 4.45 31.57 3.93 28.51 C3.41 25.45 2.76 22.23 3.42 19.37 C4.08 16.52 6.10 13.90 7.91 11.36 C9.72 8.82 11.61 5.56 14.29 4.14 C16.97 2.72 20.81 2.75 24.00 2.84 Z" fill="#fffaf0" stroke="#221a2b" stroke-width="2.7" stroke-linejoin="round"/><g stroke="#221a2b" stroke-width="2.3" stroke-linecap="round" fill="none"><path d="M13.2 8.4V17.9"/><path d="M20.4 6.2V16.6"/><path d="M27.6 6.2V16.6"/><path d="M34.6 8.8V18.3"/></g><g fill="#221a2b"><ellipse cx="18.1" cy="25.2" rx="2" ry="2.3"/><ellipse cx="29.9" cy="25.2" rx="2" ry="2.3"/></g><path d="M19.9 32.3a4.6 4.6 0 0 0 8.2 0" fill="none" stroke="#221a2b" stroke-width="2.3" stroke-linecap="round"/></svg></a>
 
 <div id="title" class="screen">
-  <svg class="logo" viewBox="0 0 640 380" role="img" aria-label="인정욕구 채우기">
-    <text x="310" y="168" text-anchor="middle">인정욕구</text>
-    <text class="em" x="380" y="335" text-anchor="middle">채우기</text>
+  <label class="lang-control"><span aria-hidden="true">한국어</span><select class="language-picker" aria-label="언어"><option value="auto">자동</option></select></label>
+  <svg class="logo" viewBox="0 0 640 380" role="img" data-label="title" aria-label="인정욕구 채우기">
+    <text x="310" y="168" text-anchor="middle" data-msg="logoTop">인정욕구</text>
+    <text class="em" x="380" y="335" text-anchor="middle" data-msg="logoBottom">채우기</text>
   </svg>
-  <button id="start" disabled><i class="fill"></i><b>소리 준비 중</b></button>
+  <button id="start" disabled><i class="fill"></i><b data-msg="loading">소리 준비 중</b></button>
 </div>
 <div id="paused" class="screen hide">
   <div class="card">
     <div class="tape"></div>
-    <div class="kicker">잠깐 멈춤</div>
+    <div class="pause-head"><div class="kicker" data-msg="paused">잠깐 멈춤</div><label class="lang-control"><span aria-hidden="true">한국어</span><select class="language-picker" aria-label="언어"><option value="auto">자동</option></select></label></div>
     <div class="pickmode" style="margin-top:12px">
-      <button data-m="snap"><b>보정</b><span>코드에 맞는 음으로</span></button>
-      <button data-m="free"><b>자유</b><span>짚은 자리 그대로</span></button>
+      <button data-m="snap"><b data-msg="snap">보정</b><span data-msg="snapHelp">코드에 맞는 음으로</span></button>
+      <button data-m="free"><b data-msg="free">자유</b><span data-msg="freeHelp">짚은 자리 그대로</span></button>
     </div>
-    <button id="resume" class="big">계속</button>
-    <button id="toTitle" class="small">처음으로</button>
-    <p class="credit">소리: VSCO 2 Community Edition (CC0), Sonatina Symphonic Orchestra (CC Sampling+ 1.0)</p>
+    <button id="resume" class="big" data-msg="resume">계속</button>
+    <button id="toTitle" class="small" data-msg="home">처음으로</button>
+    <p class="credit"><span data-msg="credit">소리</span>: VSCO 2 Community Edition (CC0), Sonatina Symphonic Orchestra (CC Sampling+ 1.0)</p>
   </div>
 </div>
+<script src="./locale.js?v=1"></script>
 <script>
 (function(){
   var s=document.createElement('script'); s.src='audio.js'; s.async=true;
@@ -749,7 +763,7 @@ function packBegin() {
 const T_TUNE = { T57: 2.6, T60: 3.0, T67: -3.1, T70: -1.8, T74: -0.8, T81: -4.6, T84: 1.9, T85: 11.4, T88: -11.8 };
 async function decodePack(onProgress) {
   const ctx = createAudio(), P = window.JAZZ_AUDIO;
-  if (!P) throw new Error('소리 묶음을 못 불러왔습니다');
+  if (!P) throw new Error(egoLocale.text('audioPack'));
   const keys = Object.keys(P.meta);
   let done = 0;
   const sets = {};
@@ -3428,7 +3442,7 @@ function randomLook(seed) {
 // mel: 음/박. r = 쉼표, ~ = 다음 마디 첫 음으로 이어짐, b: = 베이스가 연주
 // blues: 블루 노트(♭3, ♭5) 허용 표시 (검사 도구용)
 const TUNES = [
-  { id: 'f-blues', title: '첫 잔', key: 'F', bpm: 132, feel: 'swing', sections: 'A12', blues: true,
+  { id: 'f-blues', get title() { return egoLocale.text('firstGlass'); }, key: 'F', bpm: 132, feel: 'swing', sections: 'A12', blues: true,
     form: 'F7 | Bb7 | F7 | Cm7 F7 | Bb7 | Bdim7 | F7 | Am7 D7b9 | Gm7 | C7 | F7 D7b9 | Gm7 C7',
     head: { inst: 'tbn', passes: 2, mel: `
       r/.5 C4/.5 Eb4/.5 F4/.5 Ab4/.5 F4/1 Eb4/.5 | D4/1.5 C4/.5 Bb3/1.2 r/.8 |
@@ -3439,7 +3453,7 @@ const TUNES = [
       F4/1.5 Eb4/.5 F#4/1 Eb4/.5 D4/.5 | D4/1 Bb3/1 E4/1 G4/1` },
     ending: 'tag', solos: ['tbn', 'pno', 'bass'], trades: false },
 
-  { id: 'autumn-g', title: '늦가을', key: 'G', bpm: 168, feel: 'swing', sections: 'A8 A8 B8 C8',
+  { id: 'autumn-g', get title() { return egoLocale.text('lateAutumn'); }, key: 'G', bpm: 168, feel: 'swing', sections: 'A8 A8 B8 C8',
     form: `Cm7 | F7 | Bbmaj7 | Ebmaj7 | Am7b5 | D7b9 | Gm7 | Gm7 |
            Cm7 | F7 | Bbmaj7 | Ebmaj7 | Am7b5 | D7b9 | Gm7 | Gm7 |
            Am7b5 | D7b9 | Gm7 | Gm7 | Cm7 | F7 | Bbmaj7 | Ebmaj7 |
@@ -3463,7 +3477,7 @@ const TUNES = [
       D4/1.5 Bb3/.5 G3/2~ | G3/2 r/2` },
     ending: 'tag', solos: ['pno', 'tbn', 'bass'], trades: false },
 
-  { id: 'bossa-c', title: '저녁 바람', key: 'C', bpm: 140, feel: 'bossa', sections: 'A16',
+  { id: 'bossa-c', get title() { return egoLocale.text('eveningBreeze'); }, key: 'C', bpm: 140, feel: 'bossa', sections: 'A16',
     form: 'Cm7 | Cm7 | Fm7 | Fm7 | Dm7b5 | G7alt | Cm7 | Cm7 | Ebm7 | Ab7 | Dbmaj7 | Dbmaj7 | Dm7b5 | G7alt | Cm7 | Dm7b5 G7alt',
     head: { inst: 'pno', passes: 2, mel: `
       G4/1.5 C5/1 Bb4/1.5~ | Bb4/2 G4/1 Eb4/1 |
@@ -3476,7 +3490,7 @@ const TUNES = [
       Eb4/1.5 D4/1 C4/1.5~ | C4/2 r/1.5 Ab4/.5` },
     ending: 'vampfade', solos: ['pno', 'tbn'], trades: false },
 
-  { id: 'rhythm-bb', title: '빠른 걸음', key: 'Bb', bpm: 208, feel: 'swing', sections: 'A8 A8 B8 A8',
+  { id: 'rhythm-bb', get title() { return egoLocale.text('quickSteps'); }, key: 'Bb', bpm: 208, feel: 'swing', sections: 'A8 A8 B8 A8',
     form: `Bb6 G7 | Cm7 F7 | Dm7 G7 | Cm7 F7 | Fm7 Bb7 | Eb7 Edim7 | Dm7 G7 | Cm7 F7 |
            Bb6 G7 | Cm7 F7 | Dm7 G7 | Cm7 F7 | Fm7 Bb7 | Eb7 Edim7 | Dm7 G7 | Cm7 F7 |
            D7 | D7 | G7 | G7 | C7 | C7 | F7 | F7 |
@@ -3500,7 +3514,7 @@ const TUNES = [
       C4/.5 Eb4/.5 G4/.5 Bb4/.5 A4/.5 F4/.5 Eb4/.5 C4/.5 | D4/1 r/1 Bb3/1 r/1` },
     ending: 'button', solos: ['tbn', 'pno'], trades: true },
 
-  { id: 'ballad-eb', title: '늦은 편지', key: 'Eb', bpm: 64, feel: 'ballad', sections: 'A8 A8 B8 A8',
+  { id: 'ballad-eb', get title() { return egoLocale.text('lateLetter'); }, key: 'Eb', bpm: 64, feel: 'ballad', sections: 'A8 A8 B8 A8',
     form: `Ebmaj7 Cm7 | Fm7 Bb7 | Gm7 C7b9 | Fm7 Bb7 | Ebmaj7 Eb7 | Abmaj7 Db7 | Gm7 C7 | Fm7 Bb7 |
            Ebmaj7 Cm7 | Fm7 Bb7 | Gm7 C7b9 | Fm7 Bb7 | Ebmaj7 Eb7 | Abmaj7 Db7 | Fm7 Bb7 | Ebmaj7 |
            Am7b5 D7b9 | Gm7 | Am7b5 D7b9 | Gm7 C7 | Fm7 | Bb7sus Bb7 | Gm7 C7b9 | Fm7 Bb7 |
@@ -3523,7 +3537,7 @@ const TUNES = [
       G4/1 Bb4/1.5 Ab4/.5 G4/1 | Eb4/1.5 C4/.5 F4/1.5 Eb4/.5 |
       Ab3/1 C4/1 D4/1.5 F4/.5 | G4/1 Eb4/3` },
     ending: 'rit', solos: ['pno', 'tbn'], trades: false },
-  { id: 'modal-d', title: '깊은 물', key: 'D', bpm: 138, feel: 'swing', sections: 'A8 A8 B8 A8',
+  { id: 'modal-d', get title() { return egoLocale.text('deepWater'); }, key: 'D', bpm: 138, feel: 'swing', sections: 'A8 A8 B8 A8',
     form: `Dm7 | Dm7 | Dm7 | Dm7 | Dm7 | Dm7 | Dm7 | Dm7 |
            Dm7 | Dm7 | Dm7 | Dm7 | Dm7 | Dm7 | Dm7 | Dm7 |
            Ebm7 | Ebm7 | Ebm7 | Ebm7 | Ebm7 | Ebm7 | Ebm7 | Ebm7 |
@@ -3547,7 +3561,7 @@ const TUNES = [
       r/.5 F4/.5 E4/.5 D4/.5 r/.5 A3/1 C4/.5~ | C4/1 E4/.5 C4/.5 D4/1 r/1` },
     ending: 'cold', solos: ['pno', 'bass', 'tbn'], trades: false },
 
-  { id: 'shuffle-bb', title: '느린 계단', key: 'Bb', bpm: 92, feel: 'shuffle', sections: 'A12', blues: true,
+  { id: 'shuffle-bb', get title() { return egoLocale.text('slowStairs'); }, key: 'Bb', bpm: 92, feel: 'shuffle', sections: 'A12', blues: true,
     form: 'Bb7 | Eb7 | Bb7 | Bb7 | Eb7 | Edim7 | Bb7 | G7 | Cm7 | F7 | Bb7 G7 | Cm7 F7',
     head: { inst: 'tbn', passes: 2, mel: `
       r/.5 Db4/.5 D4/.5 F4/.5 Ab4/1 F4/1 | G4/1.5 F4/.5 Db4/1 r/1 |
@@ -3558,7 +3572,7 @@ const TUNES = [
       F4/.5 D4/.5 Db4/.5 Bb3/.5 B3/1 r/1 | C4/1 Eb4/1 r/.5 E4/.5 F4/1` },
     ending: 'tag', solos: ['tbn', 'pno'], trades: false },
 
-  { id: 'latin-f', title: '붉은 지붕', key: 'F', bpm: 180, feel: 'latin', feelB: 'swing', sections: 'A8 A8 B8 A8',
+  { id: 'latin-f', get title() { return egoLocale.text('redRoof'); }, key: 'F', bpm: 180, feel: 'latin', feelB: 'swing', sections: 'A8 A8 B8 A8',
     form: `Fm7 | Gm7b5 C7b9 | Fm7 | Gm7b5 C7b9 | Fm7 | Bbm7 | Gm7b5 C7b9 | Fm7 |
            Fm7 | Gm7b5 C7b9 | Fm7 | Gm7b5 C7b9 | Fm7 | Bbm7 | Gm7b5 C7b9 | Fm7 |
            Abmaj7 | Abmaj7 | Gm7b5 | C7b9 | Fm7 | Bb7 | Ebmaj7 | Gm7b5 C7b9 |
@@ -3582,7 +3596,7 @@ const TUNES = [
       G4/1 F4/.5 Db4/.5 E4/1 Db4/.5 Bb3/.5 | C4/1 F4/1 r/2` },
     ending: 'vampfade', solos: ['pno', 'tbn', 'bass'], trades: false },
 
-  { id: 'things-ab', title: '모든 길', key: 'Ab', bpm: 150, feel: 'swing', sections: 'A8 A8 B8 C12',
+  { id: 'things-ab', get title() { return egoLocale.text('allRoads'); }, key: 'Ab', bpm: 150, feel: 'swing', sections: 'A8 A8 B8 C12',
     form: `Fm7 | Bbm7 | Eb7 | Abmaj7 | Dbmaj7 | G7 | Cmaj7 | Cmaj7 |
            Cm7 | Fm7 | Bb7 | Ebmaj7 | Abmaj7 | D7 | Gmaj7 | Gmaj7 |
            Am7 | D7 | Gmaj7 | Gmaj7 | F#m7b5 | B7 | Emaj7 | C7alt |
@@ -3608,7 +3622,7 @@ const TUNES = [
       C4/1.5 Eb4/.5 Ab4/2 | r/2 E4/1 G4/1` },
     ending: 'tag', solos: ['bass', 'pno', 'tbn'], trades: false },
 
-  { id: 'boogaloo-f', title: '흔들 의자', key: 'F', bpm: 108, feel: 'boogaloo', sections: 'A16', blues: true,
+  { id: 'boogaloo-f', get title() { return egoLocale.text('rocker'); }, key: 'F', bpm: 108, feel: 'boogaloo', sections: 'A16', blues: true,
     form: 'F7 | F7 | F7 | F7 | Bb7 | Bb7 | F7 | F7 | Gm7 | C7 | Gm7 | C7 | F7 | D7 | Gm7 C7 | F7',
     head: { inst: 'tbn+pno', passes: 2, mel: `
       A3/.5 C4/.5 r/.5 Eb4/.5 r/.5 D4/.5 C4/1 | r/.5 F4/.5 r/.5 Eb4/.5 C4/.5 Ab3/.5 A3/1 |
@@ -3620,7 +3634,7 @@ const TUNES = [
       A3/.5 C4/.5 r/.5 Eb4/.5 r/.5 D4/.5 C4/1 | r/.5 F#4/.5 r/.5 C4/.5 A3/.5 F#3/.5 A3/1 |
       Bb3/.5 D4/.5 F4/.5 D4/.5 E4/.5 G4/.5 Bb4/1 | A4/1 r/1 F4/1 r/1` },
     ending: 'vampfade', solos: ['pno', 'tbn'], trades: false },
-  { id: 'train-c', title: '막차', key: 'C', bpm: 176, feel: 'swing', sections: 'A8 A8 B8 A8',
+  { id: 'train-c', get title() { return egoLocale.text('lastRide'); }, key: 'C', bpm: 176, feel: 'swing', sections: 'A8 A8 B8 A8',
     form: `C6 | C6 | D7#11 | D7#11 | Dm7 | G7 | C6 | Dm7 G7 |
            C6 | C6 | D7#11 | D7#11 | Dm7 | G7 | C6 | Dm7 G7 |
            Fmaj7 | Fmaj7 | Fmaj7 | Fmaj7 | D7 | D7 | Dm7 | G7 |
@@ -3644,7 +3658,7 @@ const TUNES = [
       E4/2.5 r/1.5 | r/.5 G3/.5 A3/.5 C4/.5 D4/.5 E4/.5 C4/1` },
     ending: 'tag', solos: ['tbn', 'bass', 'pno'], trades: false },
 
-  { id: 'minor-blues-c', title: '그림자', key: 'C', bpm: 190, feel: 'swing', sections: 'A12', blues: true,
+  { id: 'minor-blues-c', get title() { return egoLocale.text('shadow'); }, key: 'C', bpm: 190, feel: 'swing', sections: 'A12', blues: true,
     form: 'Cm7 | Fm7 | Cm7 | Cm7 | Fm7 | Fm7 | Cm7 | Cm7 | Abmaj7 | G7alt | Cm7 | Dm7b5 G7alt',
     head: { inst: 'tbn', passes: 2, mel: `
       C4/.5 r/.5 G4/.5 r/.5 Bb4/.5 Ab4/.5 G4/1 | Eb4/1.5 F4/.5 r/.5 C4/1 Eb4/.5 |
@@ -3655,7 +3669,7 @@ const TUNES = [
       Eb4/1 D4/.5 C4/.5 G3/1 r/1 | F4/1 D4/.5 Ab4/.5 B3/1 r/1` },
     ending: 'button', solos: ['pno', 'tbn'], trades: false },
 
-  { id: 'tuneup-d', title: '내리막', key: 'D', bpm: 184, feel: 'swing', sections: 'A16',
+  { id: 'tuneup-d', get title() { return egoLocale.text('downhill'); }, key: 'D', bpm: 184, feel: 'swing', sections: 'A16',
     form: 'Em7 | A7 | Dmaj7 | Dmaj7 | Dm7 | G7 | Cmaj7 | Cmaj7 | Cm7 | F7 | Bbmaj7 | Bbmaj7 | Em7 | A7 | Dmaj7 | Em7 A7',
     head: { inst: 'tbn', passes: 2, mel: `
       r/.5 B3/.5 D4/.5 E4/.5 G4/1 F#4/.5 E4/.5 | C#4/1 E4/.5 G4/.5 F#4/1 E4/1 |
@@ -3668,7 +3682,7 @@ const TUNES = [
       F#4/2 r/2 | r/.5 B3/.5 D4/.5 E4/.5 C#4/1 r/1` },
     ending: 'tag', solos: ['tbn', 'pno', 'bass'], trades: true },
 
-  { id: 'georgia-f', title: '달리는 밤', key: 'F', bpm: 220, feel: 'swing', sections: 'A16 B16',
+  { id: 'georgia-f', get title() { return egoLocale.text('nightRun'); }, key: 'F', bpm: 220, feel: 'swing', sections: 'A16 B16',
     form: `D7 | D7 | D7 | D7 | G7 | G7 | G7 | G7 | C7 | C7 | C7 | C7 | F6 | F6 | Gm7 | C7 |
            D7 | D7 | D7 | D7 | Gm7 | Gm7 | D7 | D7 | Gm7 | D7 | Gm7 | D7 | F6 | D7 | Gm7 C7 | F6`,
     head: { inst: 'tbn', passes: 1, mel: `
@@ -3690,7 +3704,7 @@ const TUNES = [
       Bb3/1 D4/1 E4/1 G4/1 | A4/1 r/1 F4/1 r/1` },
     ending: 'button', solos: ['pno', 'tbn'], trades: true },
 
-  { id: 'closer-bb', title: '잘 자요', key: 'Bb', bpm: 230, feel: 'swing', sections: 'A12', blues: true,
+  { id: 'closer-bb', get title() { return egoLocale.text('goodNight'); }, key: 'Bb', bpm: 230, feel: 'swing', sections: 'A12', blues: true,
     form: 'Bb7 | Eb7 | Bb7 | Fm7 Bb7 | Eb7 | Edim7 | Bb7 | Dm7 G7 | Cm7 | F7 | Bb7 G7 | Cm7 F7',
     head: { inst: 'tbn', passes: 2, mel: `
       r/.5 F4/1 D4/2.5 | r/.5 G4/1 Eb4/2.5 |
@@ -8361,6 +8375,7 @@ function initUI() {
   const $ = id => document.getElementById(id);
   Object.assign(UI.el, { stem: $('stem'), ribbon: $('ribbon'), marks: $('marks'), finger: $('finger'), controls: $('controls'), title: $('title'), start: $('start'), fill: document.querySelector('#start .fill'), startLabel: document.querySelector('#start b'), paused: $('paused'), pause: $('pause'), hudMode: $('hudMode'), autoMode: $('autoMode'), nextSong: $('nextSong'), special: $('special'), endShow: $('endShow'), finBar: $('finBar'), encore: $('encore'), finHome: $('finHome') });
   document.querySelectorAll('[data-auto]').forEach(b => b.onclick = () => setAuto(b.dataset.auto === 'on'));
+  window.addEventListener('egotrip-language', () => arcadeSync(true));
   bindInput();
   bindSpecial();
   finBind();
@@ -8384,12 +8399,12 @@ function initUI() {
       PACK.on = f => { UI.el.fill.style.width = Math.round(f * 100) + '%'; }; PACK.on(PACK.f);
       await packBegin();
       initTrumpet(); spInitAudio(); startBeds(); syncMode();
-      UI.el.start.disabled = false; UI.el.startLabel.textContent = '시작';
+      UI.el.start.disabled = false; egoLocale.setText(UI.el.startLabel, 'start');
       // 기다리는 동안 이미 눌렀으면 바로 시작
       if (UI.wantStart) startGame(); else if (AE.ctx.state === 'running') AE.ctx.suspend();
-    } catch (e) { UI.el.startLabel.textContent = '소리를 못 불러왔습니다'; console.error(e); }
+    } catch (e) { egoLocale.setText(UI.el.startLabel, 'audioFail'); console.error(e); }
   };
-  const packMissing = () => { UI.el.startLabel.textContent = '소리 파일(audio.js)을 못 찾았습니다'; };
+  const packMissing = () => { egoLocale.setText(UI.el.startLabel, 'audioMissing'); };
   if (window.__audioReady) tryDecode(); else if (window.__audioFailed) packMissing(); else window.addEventListener('audiopack', () => { if (window.__audioFailed) packMissing(); else tryDecode(); });
 }
 function titleTap() {
@@ -8398,13 +8413,13 @@ function titleTap() {
   // 소리를 아직 푸는 중: 이 터치로 소리 잠금만 풀어 두고, 준비되면 바로 시작
   UI.wantStart = true;
   try { if (!AE.ctx) createAudio(); if (AE.ctx.state !== 'running') AE.ctx.resume().catch(() => { }); } catch (e) { }
-  UI.el.startLabel.textContent = '곧 시작';
+  egoLocale.setText(UI.el.startLabel, 'starting');
 }
-function syncMode() { document.querySelectorAll('[data-m]').forEach(b => b.classList.toggle('on', b.dataset.m === TP.mode)); UI.marksKey = ''; }
+function syncMode() { document.querySelectorAll('[data-m]').forEach(b => { const on = b.dataset.m === TP.mode; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); }); UI.marksKey = ''; }
 async function startGame() {
   if (!AE.decoded || UI.playing || UI.starting) return;
   if (WARM.q.length) {      // 준비물을 아직 만드는 중: 이 터치로 소리 잠금만 풀어 두고, 다 되면 바로 시작
-    UI.wantStart = true; UI.el.startLabel.textContent = '곧 시작';
+    UI.wantStart = true; egoLocale.setText(UI.el.startLabel, 'starting');
     try { if (AE.ctx.state !== 'running') AE.ctx.resume().catch(() => { }); } catch (e) { }
     return;
   }
@@ -8491,6 +8506,7 @@ function bindInput() {
     if (TP.blowing || PRE.buzz) { ribbonMove(UI.kbPos, { discrete: true }); fingerVisual(UI.kbPos); } else TP.pos = UI.kbPos;
   };
   window.addEventListener('keydown', e => {
+    if (e.target?.matches?.('.language-picker')) return;
     if (!UI.playing) { if ((e.code === 'Space' || e.code === 'Enter') && !UI.el.title.classList.contains('hide') && !(document.activeElement && document.activeElement.id === 'arcade')) { e.preventDefault(); titleTap(); } return; }
     if (e.code === 'Space') { e.preventDefault(); if (!e.repeat && !space) { space = true; const p = UI.kbPos != null ? UI.kbPos : TP.pos; fingerVisual(p); ribbonDown(p); } }
     else if (e.code === 'KeyW' || e.code === 'ArrowUp') { e.preventDefault(); stepKey(1); }
