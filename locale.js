@@ -24,6 +24,7 @@ const egoLocale = (() => {
     loading: ["소리 준비 중", "Preparing audio", "音を準備中", "正在准备音频", "正在準備音效"],
     start: ["시작", "Start", "はじめる", "开始", "開始"],
     starting: ["곧 시작", "Starting soon", "まもなく開演", "即将开始", "即將開始"],
+    retryAudio: ["소리 로딩 실패 · 다시 시도", "Audio failed · Retry", "音声読込失敗・再試行", "音频加载失败 · 重试", "音效載入失敗 · 重試"],
     audioFail: ["소리를 못 불러왔습니다", "Couldn’t load the audio", "音を読み込めませんでした", "无法加载音频", "無法載入音效"],
     audioMissing: ["소리 파일(audio.js)을 못 찾았습니다", "Audio file not found (audio.js)", "音声ファイル（audio.js）が見つかりません", "找不到音频文件（audio.js）", "找不到音效檔案（audio.js）"],
     audioPack: ["소리 묶음을 못 불러왔습니다", "Couldn’t load the sound pack", "音源を読み込めませんでした", "无法加载音色包", "無法載入音色包"],

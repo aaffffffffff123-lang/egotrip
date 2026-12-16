@@ -115,7 +115,7 @@ button{font-family:inherit;color:inherit}
 #start .fill{position:absolute;left:0;top:0;bottom:0;width:0;background:#ffd36b;transition:width .25s}
 #start:not(:disabled) .fill{opacity:0}
 #start:disabled{background:#f1e2c6;color:var(--ink);cursor:default}
-#start:disabled b{font:700 19px var(--ft);letter-spacing:0}
+#start.retry b,#start:disabled b{font:700 19px var(--ft);letter-spacing:0}
 #start:not(:disabled){animation:startPulse 1.5s ease-in-out infinite}
 #start:not(:disabled):active{animation:none;transform:translateY(4px);box-shadow:0 0 0 3.5px var(--ink),0 4px 0 3.5px rgba(34,26,43,.32)}
 @keyframes startPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.045)}}
@@ -240,14 +240,23 @@ html:lang(ja) .logo .em{transform:translateX(-60px)}
     <p class="credit"><span data-msg="credit">소리</span>: VSCO 2 Community Edition (CC0), Sonatina Symphonic Orchestra (CC Sampling+ 1.0)</p>
   </div>
 </div>
-<script src="./locale.js?v=1"></script>
+<script src="./locale.js?v=a6d48bb5eb"></script>
 <script>
-(function(){
-  var s=document.createElement('script'); s.src='audio.js'; s.async=true;
-  s.onload=function(){ window.__audioReady=true; window.dispatchEvent(new Event('audiopack')); };
-  s.onerror=function(){ window.__audioFailed=true; window.dispatchEvent(new Event('audiopack')); };
+window.loadAudioPack = function(retry){
+  window.__audioReady = window.__audioFailed = false;
+  window.JAZZ_AUDIO = null;
+  const s = document.createElement('script');
+  s.src = retry ? 'audio.js?retry=' + Date.now() : 'audio.js';
+  s.async = true;
+  s.onload = s.onerror = function(){
+    s.remove();
+    window.__audioReady = !!window.JAZZ_AUDIO;
+    window.__audioFailed = !window.__audioReady;
+    window.dispatchEvent(new Event('audiopack'));
+  };
   document.head.appendChild(s);
-})();
+};
+window.loadAudioPack(false);
 </script>
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
@@ -761,7 +770,15 @@ function synthBegin(onStart) {
 // ---------- 샘플 풀기: 한 번만 시작하고, 진행률은 나중에 화면이 붙음 ----------
 const PACK = { p: null, f: 0, on: null };
 function packBegin() {
-  if (!PACK.p) { PACK.p = decodePack(f => { PACK.f = f; if (PACK.on) PACK.on(f); }); PACK.p.catch(() => { }); }
+  if (!PACK.p) {
+    const task = decodePack(f => {
+      if (PACK.p !== task) return; // Ignore late samples from a failed attempt.
+      PACK.f = f;
+      if (PACK.on) PACK.on(f);
+    });
+    PACK.p = task;
+    task.catch(() => { }); // bootSoon can start decoding before the UI binds.
+  }
   return PACK.p;
 }
 // 트럼펫 지속음 녹음의 음정 보정값(센트). 고리 구간의 실제 음높이를 재서 평균율 기준으로 맞춤.
@@ -771,7 +788,7 @@ async function decodePack(onProgress) {
   if (!P) throw new Error(egoLocale.text('audioPack'));
   const keys = Object.keys(P.meta);
   let done = 0;
-  const sets = {};
+  const sets = {}, voiceClips = [];
   const worker = async (key) => {
     const meta = P.meta[key];
     const buf = await decodeAB(ctx, b64ToAB(P.data[key]));
@@ -786,7 +803,7 @@ async function decodePack(onProgress) {
     const m = key.match(/^([A-Z])(\d+)(?:r(\d))?$/);
     if (m) {
       const set = m[1]; (sets[set] = sets[set] || []).push(s); s.rr = m[3] ? +m[3] : 0;
-    } else if (key.startsWith('V_')) { (AE.voiceClips = AE.voiceClips || []).push(s); }
+    } else if (key.startsWith('V_')) { voiceClips.push(s); }
     else if (key[0] === 'D') { sets.D = sets.D || {}; sets.D[key.slice(1)] = s; }
     done++; onProgress && onProgress(done / keys.length);
   };
@@ -794,6 +811,7 @@ async function decodePack(onProgress) {
   await Promise.all(keys.map(worker));
   for (const k in sets) if (Array.isArray(sets[k])) sets[k].sort((a, b) => a.m - b.m || a.rr - b.rr);
   AE.sets = sets;
+  AE.voiceClips = voiceClips;
   (AE.at || (AE.at = {})).sets = performance.now();          // 불러오기 시각 기록 (점검용)
   // 합성 소리·잔향 (맨 처음부터 따로 만들고 있던 것을 여기서 받음)
   Object.assign(AE.syn, await synthBegin());
@@ -8397,8 +8415,14 @@ function initUI() {
   document.addEventListener('visibilitychange', () => { if (document.hidden) { afterSave(); if (UI.playing) pauseGame(); else if (AE.ctx && AE.ctx.state === 'running') AE.ctx.suspend(); } });
   window.addEventListener('pagehide', () => { afterSave(); if (UI.playing) pauseGame(); });
   window.addEventListener('blur', () => { if (UI.playing) pauseGame(); else { releaseAllInput(); fingerVisual(null); } });
+  const audioError = () => {
+    UI.wantStart = false;
+    UI.el.start.disabled = false;
+    UI.el.start.classList.add('retry');
+    egoLocale.setText(UI.el.startLabel, 'retryAudio');
+  };
   const tryDecode = async () => {
-    if (!window.JAZZ_AUDIO) return;
+    if (!window.JAZZ_AUDIO) return audioError();
     try {
       createAudio();
       PACK.on = f => { UI.el.fill.style.width = Math.round(f * 100) + '%'; }; PACK.on(PACK.f);
@@ -8407,18 +8431,28 @@ function initUI() {
       UI.el.start.disabled = false; egoLocale.setText(UI.el.startLabel, 'start');
       // 기다리는 동안 이미 눌렀으면 바로 시작
       if (UI.wantStart) startGame(); else if (AE.ctx.state === 'running') AE.ctx.suspend();
-    } catch (e) { egoLocale.setText(UI.el.startLabel, 'audioFail'); console.error(e); }
+    } catch (e) { audioError(); console.error(e); }
   };
-  const packMissing = () => { egoLocale.setText(UI.el.startLabel, 'audioMissing'); };
-  if (window.__audioReady) tryDecode(); else if (window.__audioFailed) packMissing(); else window.addEventListener('audiopack', () => { if (window.__audioFailed) packMissing(); else tryDecode(); });
+  window.addEventListener('audiopack', tryDecode);
+  if (window.__audioReady || window.__audioFailed) tryDecode();
 }
 function titleTap() {
   if (UI.playing || UI.starting) return;
+  if (UI.el.start.classList.contains('retry')) {
+    // The next gesture both unlocks audio and requests one fresh copy.
+    UI.el.start.classList.remove('retry');
+    UI.el.start.disabled = true;
+    PACK.p = null;
+    PACK.f = 0;
+    UI.el.fill.style.width = '0%';
+    AE.decoded = false;
+    window.loadAudioPack(true);
+  }
   if (AE.decoded) { startGame(); return; }
   // 소리를 아직 푸는 중: 이 터치로 소리 잠금만 풀어 두고, 준비되면 바로 시작
   UI.wantStart = true;
   try { if (!AE.ctx) createAudio(); if (AE.ctx.state !== 'running') AE.ctx.resume().catch(() => { }); } catch (e) { }
-  egoLocale.setText(UI.el.startLabel, 'starting');
+  egoLocale.setText(UI.el.startLabel, window.__audioReady ? 'starting' : 'loading');
 }
 function syncMode() { document.querySelectorAll('[data-m]').forEach(b => { const on = b.dataset.m === TP.mode; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); }); UI.marksKey = ''; }
 async function startGame() {
