@@ -187,6 +187,11 @@ html:lang(ja) .logo .em{transform:translateX(-60px)}
 #finishHint{max-width:calc(100vw - 36px);width:max-content;white-space:normal;text-align:center}
 @media(max-width:380px){#nextSong{padding:0 9px}.mode button{padding-inline:9px}}
 @media(min-aspect-ratio:1/1){#nextSong{max-width:104px}}
+@supports not (inset: 0) {
+  #scene, #controls, #marks, #stem.hint #ribbon::before, .screen, #special .fill, .lang-control select {
+    top: 0; right: 0; bottom: 0; left: 0;
+  }
+}
 </style>
 </head>
 <body>
