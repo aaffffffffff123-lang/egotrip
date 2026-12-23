@@ -1,14 +1,32 @@
 // Run: node tests/runtime-regression.cjs
 // Behavioral checks for scheduling under stalls and repeated ambient updates.
-const fs = require('node:fs');
+const { readFileSync } = require('node:fs');
+const { join } = require('node:path');
 const vm = require('node:vm');
 const assert = require('node:assert/strict');
-const html = fs.readFileSync(require('node:path').join(__dirname, '../index.html'), 'utf8');
+const html = readFileSync(join(__dirname, '../index.html'), 'utf8');
+// Exercise the exact bundle referenced by the HTML, including its integrity checks.
+const match = html.match(/"core":(\{"url":"first-load\/core-[a-f0-9]+\.js","sha":"[^"]+","size":\d+\})/);
+assert.ok(match, 'Missing game entry in index.html');
+const entry = JSON.parse(match[1]);
+const bytes = readFileSync(join(__dirname, '..', entry.url));
+assert.equal(bytes.length, entry.size);
+assert.equal(require('node:crypto').createHash('sha256').update(bytes).digest('base64'), entry.sha);
+const gameSource = bytes.toString('utf8');
 function fn(name) {
-  const start = html.indexOf(`function ${name}(`);
+  const start = gameSource.indexOf(`function ${name}(`);
   assert(start >= 0, `Missing function ${name}`);
-  const end = html.indexOf('\n}', start) + 2;
-  return html.slice(start, end);
+  // The bundle has no line breaks between declarations. Parse through the
+  // first closing brace that completes this declaration, including nested blocks.
+  for (let i = gameSource.indexOf('}', start); i >= 0; i = gameSource.indexOf('}', i + 1)) {
+    const declaration = gameSource.slice(start, i + 1);
+    try { new vm.Script(declaration); } catch (error) {
+      if (error instanceof SyntaxError) continue;
+      throw error;
+    }
+    return declaration;
+  }
+  assert.fail('Incomplete game function ' + name);
 }
 function scheduler(nextT, state = 'running') {
   const starts = [];
